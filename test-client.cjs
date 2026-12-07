@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'), vm=require('node:vm');
+const script=fs.readFileSync('public/app.js','utf8');
+const start=script.indexOf('function meters('), end=script.indexOf('async function sendLocation(');
+assert(start>0&&end>start);
+const {meters,shouldSend}=vm.runInNewContext(script.slice(start,end)+';({meters,shouldSend})');
+const a={lat:21.2,lng:72.85}, nearby={lat:21.20005,lng:72.85}, far={lat:21.2003,lng:72.85};
+assert.ok(meters(a,nearby)<20&&meters(a,far)>20);
+assert.equal(shouldSend(null,a,0,0),true);
+assert.equal(shouldSend(a,far,4999,0),false);
+assert.equal(shouldSend(a,far,5000,0),true);
+assert.equal(shouldSend(a,nearby,44999,0),false);
+assert.equal(shouldSend(a,a,45000,1000),true);
+assert.equal(shouldSend(a,far,60000,60000),false);
+console.log('Passed initial, moving, jitter, stationary and stale-fix checks.');

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: road-crew
+    runtime: python
+    plan: free
+    buildCommand: python -m py_compile server.py
+    startCommand: python server.py --host 0.0.0.0
+    healthCheckPath: /
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ROAD_CREW_HOST_KEY
+        generateValue: true

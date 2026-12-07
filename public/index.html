@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081424">
+  <title>Road Crew</title>
+  <link href="/app.css" rel="stylesheet">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">↗</span>
+      <div><b>Road Crew</b><small>PRIVATE CONVOY</small></div>
+    </div>
+    <div class="header-actions">
+      <button id="app-settings" type="button" class="icon-button" aria-label="Server settings" title="Server settings" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#203245"/><circle cx="15" cy="17" r="2.5" fill="#203245"/></svg>
+      </button>
+      <span id="connection" class="chip">PRIVATE</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="lobby">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> THE GROUP ROAD TRIP</span>
+          <h1>Different cars.<br><span>Same crew.</span></h1>
+          <p>See where your friends are, agree on a meeting point, and send a quick voice message when plans change.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+          <defs>
+            <linearGradient id="route-ink" x1="108" y1="240" x2="346" y2="55" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#45e3de"/><stop offset=".6" stop-color="#74b8ff"/><stop offset="1" stop-color="#b09dfe"/>
+            </linearGradient>
+            <pattern id="hero-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0v30" stroke="#a1d3fa" stroke-opacity=".13" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <path fill="url(#hero-grid)" d="M0 0h440v300H0z"/>
+          <circle cx="283" cy="139" r="60" stroke="#e6efff" stroke-opacity=".13"/>
+          <circle cx="283" cy="139" r="100" stroke="#e6efff" stroke-opacity=".09"/>
+          <circle cx="283" cy="139" r="136" stroke="#e6efff" stroke-opacity=".07"/>
+          <path d="M99 254 155 213 156 165Q156 147 172 147h87q19 0 19-17V94q0-17 17-17h82" stroke="#1b3255" stroke-width="17" stroke-linecap="round"/>
+          <path d="M99 254 155 213 156 165Q156 147 172 147h87q19 0 19-17V94q0-17 17-17h82" stroke="url(#route-ink)" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 7"/>
+          <g stroke="#81e9f9"><circle cx="156" cy="181" r="16" stroke-opacity=".38"/><circle cx="156" cy="181" r="7" fill="#81e9f9" stroke="#203852" stroke-width="3"/></g>
+          <g stroke="#9eb7ff"><circle cx="278" cy="129" r="17" stroke-opacity=".4"/><circle cx="278" cy="129" r="8" fill="#c4d2ff" stroke="#283867" stroke-width="3"/></g>
+          <g stroke="#c8c2ff"><circle cx="370" cy="77" r="16" stroke-opacity=".39"/><circle cx="370" cy="77" r="7" fill="#cfc0ff" stroke="#382e68" stroke-width="3"/></g>
+        </svg>
+      </div>
+
+      <div class="columns">
+        <form id="create" class="panel">
+          <h2>Start a convoy</h2>
+          <label>Trip name<input name="title" maxlength="48" required placeholder="Weekend road trip"></label>
+          <label>Your display name<input name="name" maxlength="48" required placeholder="Name or car nickname"></label>
+          <label>Meeting point (optional)<input name="meeting" maxlength="150" placeholder="Place name or coordinates"></label>
+          <label>Auto-end after<select name="hours"><option value="2">2 hours</option><option value="4" selected>4 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
+          <label id="host-key-field" hidden>Host key<input id="host-key" name="hostKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="Enter your private host key"></label>
+          <button class="primary">Create convoy</button>
+        </form>
+        <form id="join" class="panel">
+          <h2>Join friends</h2>
+          <label>Invite code<input name="code" maxlength="75" required spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="Paste a code"></label>
+          <label>Your display name<input name="name" maxlength="48" required placeholder="Name or car nickname"></label>
+          <button class="primary">Request to join</button>
+          <p class="muted">The host approves new members. Your location stays private until you choose to share it.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="waiting-approval" class="panel approval-panel" aria-labelledby="waiting-title" hidden>
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> JOIN REQUEST</div>
+      <h1 id="waiting-title">Waiting for the host</h1>
+      <p class="muted">The host needs to approve your request before you can see the convoy. Your location isn’t being shared.</p>
+      <button id="cancel-waiting" type="button">Cancel request</button>
+    </section>
+
+    <section id="trip" hidden>
+      <div class="trip-head">
+        <div><span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> YOUR CONVOY</span><h1 id="trip-title"></h1><p id="trip-meta" class="muted"></p></div>
+        <button id="invite" type="button">Copy invite</button>
+      </div>
+
+      <div class="panel map-panel">
+        <div id="map" role="region" aria-label="Convoy map">
+          <div id="tiles" aria-hidden="true"></div><div id="markers"></div>
+          <div id="map-empty">No shared locations yet</div>
+          <div class="map-tools">
+            <button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="fit" type="button">Fit crew</button>
+          </div>
+          <a id="attrib" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright" hidden>© OpenStreetMap contributors</a>
+        </div>
+        <div class="map-footer">
+          <button class="primary" id="share" type="button">Share live location</button>
+          <button id="street" type="button" aria-pressed="false" title="Loads tiles from OpenStreetMap, which sees the viewed area">Show streets</button>
+        </div>
+        <p id="gps" class="muted" aria-live="polite">Location sharing is off. Keep this screen open while sharing.</p>
+        <p class="muted map-privacy">Street maps are optional. Showing streets sends the viewed area to OpenStreetMap.</p>
+      </div>
+
+      <div class="columns">
+        <section class="panel"><h2>Crew</h2><div id="crew"></div><p id="meeting" hidden></p><a id="directions" target="_blank" rel="noopener noreferrer" hidden>Open meeting point in Maps ↗</a></section>
+        <section class="panel"><h2>Walkie-talkie</h2><p class="muted">Tap to record, then tap again to send. Max 10 seconds. Messages expire after 15 minutes.</p><button id="record" type="button" class="primary">Record voice message</button><div id="clips"></div></section>
+      </div>
+
+      <section id="host-tools" class="panel host-tools" aria-labelledby="host-title" hidden>
+        <div class="host-heading"><h2 id="host-title">Host controls</h2><button id="rotate-invite" type="button">Rotate invite</button></div>
+        <p class="muted">Rotating the invite invalidates the old link. Review pending requests before sharing locations and voice messages with new members.</p>
+        <h3>Pending requests</h3><div id="pending-list" class="member-list"></div>
+        <h3>Approved members</h3><div id="member-tools" class="member-list"></div>
+      </section>
+
+      <div class="exit"><button id="leave" type="button" class="danger">Leave convoy</button><p class="muted">Set up before driving. Let a passenger use the controls.</p></div>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
